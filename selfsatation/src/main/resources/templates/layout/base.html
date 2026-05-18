@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - 我的技术博客'">我的技术博客</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0070f3',
+                    }
+                }
+            }
+        }
+
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        function toggleTheme() {
+            if (localStorage.getItem('color-theme') === 'light') {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('color-theme', 'dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('color-theme', 'light');
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+    <header th:fragment="header" class="sticky top-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+        <nav class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="text-2xl font-bold text-primary">我的博客</a>
+                <div class="flex items-center gap-6">
+                    <a href="/" class="hover:text-primary transition-colors">首页</a>
+                    <a href="/categories" class="hover:text-primary transition-colors">分类</a>
+                    <a href="/tags" class="hover:text-primary transition-colors">标签</a>
+                    <a href="/timeline" class="hover:text-primary transition-colors">归档</a>
+                    <a href="/about" class="hover:text-primary transition-colors">关于</a>
+                    <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                    </button>
+                    <div sec:authorize="isAuthenticated()">
+                        <a href="/admin" class="text-primary hover:underline">管理</a>
+                    </div>
+                    <div sec:authorize="isAnonymous()">
+                        <a href="/admin/login" class="text-primary hover:underline">登录</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <div th:replace="~{${content}}"></div>
+    </main>
+
+    <footer th:fragment="footer" class="border-t border-gray-200 dark:border-gray-700 mt-16">
+        <div class="max-w-6xl mx-auto px-4 py-8">
+            <div class="text-center text-gray-500 dark:text-gray-400">
+                <p>&copy; 2024 我的技术博客. All rights reserved.</p>
+                <p class="mt-2">
+                    <a href="https://github.com" class="hover:text-primary transition-colors">GitHub</a>
+                    <span class="mx-2">·</span>
+                    <a href="/admin" class="hover:text-primary transition-colors">管理</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <div th:fragment="scripts">
+        <script>hljs.highlightAll();</script>
+    </div>
+</body>
+</html>

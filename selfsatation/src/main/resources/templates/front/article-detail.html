@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${article.title}">文章标题</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        .dark { background-color: #1a1a2e; color: #e4e4e7; }
+        .light { background-color: #ffffff; color: #1f2937; }
+        .card { background-color: inherit; }
+        article h1 { font-size: 2rem; font-weight: bold; margin-bottom: 1rem; }
+        article h2 { font-size: 1.5rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 1rem; }
+        article h3 { font-size: 1.25rem; font-weight: bold; margin-top: 1rem; margin-bottom: 0.5rem; }
+        article p { margin-bottom: 1rem; line-height: 1.8; }
+        article ul, article ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+        article li { margin-bottom: 0.5rem; }
+        article code { background-color: #f3f4f6; dark:background-color: #2d2d44; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        article pre { background-color: #1e1e1e; padding: 1rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1rem; }
+        article pre code { background-color: transparent; padding: 0; }
+        article blockquote { border-left: 4px solid #0070f3; padding-left: 1rem; margin-left: 0; color: #6b7280; dark:color: #a1a1aa; }
+        article img { max-width: 100%; height: auto; border-radius: 8px; }
+        .toc-link { color: inherit; text-decoration: none; }
+        .toc-link:hover { color: #0070f3; }
+    </style>
+</head>
+<body th:class="${darkMode ? 'dark' : 'light'}">
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-opacity-90" th:class="${darkMode ? 'bg-[#1a1a2e]' : 'bg-white'}">
+        <nav class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="text-xl font-bold text-[#0070f3]">
+                    <i class="fas fa-code mr-2"></i>技术博客
+                </a>
+                <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <i id="theme-icon" class="fas fa-moon"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <article class="animate-fade-in">
+            <header class="mb-8">
+                <h1 th:text="${article.title}">文章标题</h1>
+                <div class="flex flex-wrap items-center gap-4 mt-4 text-sm text-gray-500">
+                    <span><i class="fas fa-calendar mr-1"></i><span th:text="${article.createdAt}">2024-01-01</span></span>
+                    <span><i class="fas fa-folder-open mr-1"></i><a th:href="'/category/' + ${article.category.slug}" th:text="${article.category.name}">分类</a></span>
+                    <span><i class="fas fa-eye mr-1"></i><span th:text="${article.viewCount}">0</span></span>
+                    <span><i class="fas fa-clock mr-1"></i><span th:text="${article.readTime}">5</span> 分钟阅读</span>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <a th:each="tag : ${article.tags}" th:href="'/tag/' + ${tag.slug}" 
+                       class="px-3 py-1 text-xs rounded-full bg-[#0070f3]/10 text-[#0070f3] hover:bg-[#0070f3]/20">
+                        <i class="fas fa-tag mr-1"></i><span th:text="${tag.name}"></span>
+                    </a>
+                </div>
+            </header>
+
+            <div class="prose max-w-none" th:utext="${htmlContent}"></div>
+
+            <div class="mt-8 pt-8 border-t">
+                <h3 class="text-lg font-semibold mb-4">评论 (<span th:text="${commentCount}">0</span>)</h3>
+                <div class="space-y-4">
+                    <div th:each="comment : ${comments}" class="card p-4 rounded-lg border">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-medium" th:text="${comment.nickname}">昵称</span>
+                                    <span class="text-xs text-gray-400" th:text="${comment.createdAt}">时间</span>
+                                </div>
+                                <p class="mt-2 text-sm" th:text="${comment.content}">评论内容</p>
+                                <button class="mt-2 text-xs text-[#0070f3] hover:underline reply-btn" 
+                                        data-comment-id="${comment.id}">
+                                    回复
+                                </button>
+                                <div th:if="${comment.children}" class="mt-4 ml-4 pl-4 border-l">
+                                    <div th:each="child : ${comment.children}" class="card p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-medium text-sm" th:text="${child.nickname}">昵称</span>
+                                            <span class="text-xs text-gray-400" th:text="${child.createdAt}">时间</span>
+                                        </div>
+                                        <p class="mt-1 text-sm" th:text="${child.content}">回复内容</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="comment-form" class="mt-6">
+                    <input type="hidden" id="parent-id" name="parentId">
+                    <div class="mb-4">
+                        <input type="text" id="nickname" name="nickname" placeholder="昵称" 
+                               class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50 dark:bg-gray-800">
+                    </div>
+                    <div class="mb-4">
+                        <input type="email" id="email" name="email" placeholder="邮箱（可选）" 
+                               class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50 dark:bg-gray-800">
+                    </div>
+                    <div class="mb-4">
+                        <textarea id="content" name="content" placeholder="发表评论..." rows="4"
+                                  class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50 dark:bg-gray-800"></textarea>
+                    </div>
+                    <button type="submit" class="px-6 py-2 bg-[#0070f3] text-white rounded-lg hover:bg-[#0051a8] transition-colors">
+                        提交评论
+                    </button>
+                </form>
+            </div>
+        </article>
+    </main>
+
+    <footer class="border-t mt-16 py-8">
+        <div class="max-w-4xl mx-auto px-4 text-center text-sm text-gray-500">
+            <p>&copy; 2024 个人技术博客</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            hljs.highlightAll();
+            
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const body = document.body;
+            
+            const darkMode = localStorage.getItem('darkMode') === 'true';
+            if (darkMode) {
+                body.classList.add('dark');
+                body.classList.remove('light');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark');
+                body.classList.toggle('light');
+                if (body.classList.contains('dark')) {
+                    localStorage.setItem('darkMode', 'true');
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                } else {
+                    localStorage.setItem('darkMode', 'false');
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                }
+            });
+
+            document.querySelectorAll('.reply-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.getElementById('parent-id').value = this.dataset.commentId;
+                    document.getElementById('content').focus();
+                });
+            });
+
+            document.getElementById('comment-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const data = {
+                    articleId: [[${article.id}]],
+                    parentId: document.getElementById('parent-id').value || null,
+                    nickname: document.getElementById('nickname').value,
+                    email: document.getElementById('email').value || null,
+                    content: document.getElementById('content').value
+                };
+                
+                fetch('/comment/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                }).then(res => res.json()).then(result => {
+                    alert(result.message);
+                    if (result.code === 200) {
+                        window.location.reload();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

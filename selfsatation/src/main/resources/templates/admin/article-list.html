@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="min-h-screen bg-gray-100">
+    <div class="flex">
+        <aside class="w-64 bg-white shadow-md min-h-screen">
+            <div class="p-4 border-b">
+                <h1 class="text-lg font-bold text-[#0070f3]">
+                    <i class="fas fa-cog mr-2"></i>博客管理
+                </h1>
+            </div>
+            <nav class="p-4 space-y-2">
+                <a href="/admin" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>仪表盘</span>
+                </a>
+                <a href="/admin/article" class="flex items-center gap-3 px-4 py-3 bg-[#0070f3] text-white rounded-lg">
+                    <i class="fas fa-file-alt"></i>
+                    <span>文章管理</span>
+                </a>
+                <a href="/admin/category" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-folder-open"></i>
+                    <span>分类管理</span>
+                </a>
+                <a href="/admin/tag" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-tags"></i>
+                    <span>标签管理</span>
+                </a>
+                <a href="/admin/comment" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-comments"></i>
+                    <span>评论管理</span>
+                </a>
+                <a href="/admin/config" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-settings"></i>
+                    <span>系统配置</span>
+                </a>
+            </nav>
+            <div class="absolute bottom-4 left-4 right-4">
+                <form action="/logout" method="post">
+                    <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">文章管理</h2>
+                <a href="/admin/article/add" class="flex items-center gap-2 px-4 py-2 bg-[#0070f3] text-white rounded-lg hover:bg-[#0051a8] transition-colors">
+                    <i class="fas fa-plus"></i>
+                    <span>新增文章</span>
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-600">标题</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-600">分类</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-600">状态</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-600">阅读量</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-600">创建时间</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-600">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr th:each="article : ${articles}">
+                            <td class="px-6 py-4">
+                                <a th:href="'/article/' + ${article.slug}" target="_blank" class="text-[#0070f3] hover:underline" th:text="${article.title}"></a>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600" th:text="${article.category?.name ?: '未分类'}"></td>
+                            <td class="px-6 py-4">
+                                <span th:class="${article.status == 1 ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600'}" 
+                                      class="px-2 py-1 text-xs rounded-full">
+                                    <span th:text="${article.status == 1 ? '已发布' : '草稿'}"></span>
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600" th:text="${article.viewCount}"></td>
+                            <td class="px-6 py-4 text-sm text-gray-600" th:text="${article.createdAt}"></td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <a th:href="'/admin/article/edit/' + ${article.id}" class="text-blue-500 hover:text-blue-700">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button class="text-red-500 hover:text-red-700 delete-btn" data-id="${article.id}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (confirm('确定要删除这篇文章吗？')) {
+                    const id = this.dataset.id;
+                    fetch(`/api/admin/article/delete/${id}`, {
+                        method: 'DELETE'
+                    }).then(res => res.json()).then(result => {
+                        alert(result.message);
+                        if (result.code === 200) {
+                            window.location.reload();
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

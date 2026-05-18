@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.ArticleMapper">
+
+    <sql id="articleColumns">
+        a.id, a.title, a.slug, a.content, a.summary, a.cover_image, 
+        a.category_id, a.read_time, a.view_count, a.status, 
+        a.comment_status, a.recommend, a.created_at, a.updated_at
+    </sql>
+
+    <sql id="categoryColumns">
+        c.id as category_id, c.name as category_name, c.slug as category_slug
+    </sql>
+
+    <select id="selectArticlePage" resultType="com.blog.entity.Article">
+        SELECT <include refid="articleColumns"/>
+        FROM article a
+        LEFT JOIN category c ON a.category_id = c.id
+        WHERE a.status = 1 AND a.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (a.title LIKE CONCAT('%', #{keyword}, '%') OR a.summary LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null">
+            AND a.category_id = #{categoryId}
+        </if>
+        <if test="tagId != null">
+            AND EXISTS (SELECT 1 FROM article_tag at WHERE at.article_id = a.id AND at.tag_id = #{tagId})
+        </if>
+        ORDER BY a.created_at DESC
+    </select>
+
+    <select id="selectArticleDetail" resultType="com.blog.entity.Article">
+        SELECT <include refid="articleColumns"/>
+        FROM article a
+        LEFT JOIN category c ON a.category_id = c.id
+        WHERE a.id = #{id} AND a.status = 1 AND a.deleted = 0
+    </select>
+
+    <select id="selectArticleBySlug" resultType="com.blog.entity.Article">
+        SELECT <include refid="articleColumns"/>
+        FROM article a
+        LEFT JOIN category c ON a.category_id = c.id
+        WHERE a.slug = #{slug} AND a.status = 1 AND a.deleted = 0
+    </select>
+
+    <select id="selectArticlesByCategory" resultType="com.blog.entity.Article">
+        SELECT <include refid="articleColumns"/>
+        FROM article a
+        LEFT JOIN category c ON a.category_id = c.id
+        WHERE a.category_id = #{categoryId} AND a.status = 1 AND a.deleted = 0
+        ORDER BY a.created_at DESC
+    </select>
+
+    <select id="selectArticlesByTag" resultType="com.blog.entity.Article">
+        SELECT <include refid="articleColumns"/>
+        FROM article a
+        LEFT JOIN article_tag at ON a.id = at.article_id
+        LEFT JOIN category c ON a.category_id = c.id
+        WHERE at.tag_id = #{tagId} AND a.status = 1 AND a.deleted = 0
+        ORDER BY a.created_at DESC
+    </select>
+
+    <select id="selectRecommendArticles" resultType="com.blog.entity.Article">
+        SELECT <include refid="articleColumns"/>
+        FROM article a
+        LEFT JOIN category c ON a.category_id = c.id
+        WHERE a.recommend = 1 AND a.status = 1 AND a.deleted = 0
+        ORDER BY a.created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectArchiveArticles" resultType="com.blog.entity.Article">
+        SELECT <include refid="articleColumns"/>
+        FROM article a
+        WHERE a.status = 1 AND a.deleted = 0
+        ORDER BY a.created_at DESC
+    </select>
+</mapper>

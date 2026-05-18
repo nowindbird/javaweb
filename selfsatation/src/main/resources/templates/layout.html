@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${siteTitle ?: '个人技术博客'}">个人技术博客</title>
+    <meta name="description" th:text="${siteDescription ?: '分享技术，记录成长'}">分享技术，记录成长</meta>
+    <meta name="keywords" th:text="${siteKeywords ?: 'Java,Spring Boot,技术博客'}">Java,Spring Boot,技术博客</meta>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        .dark {
+            --bg-color: #1a1a2e;
+            --text-color: #e4e4e7;
+            --card-bg: #252540;
+            --border-color: #3f3f5a;
+        }
+        .light {
+            --bg-color: #ffffff;
+            --text-color: #1f2937;
+            --card-bg: #f9fafb;
+            --border-color: #e5e7eb;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #0070f3;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-opacity-90" th:class="${darkMode ? 'bg-[#1a1a2e]' : 'bg-white'}">
+        <nav class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="text-xl font-bold text-[#0070f3] hover:text-[#0051a8] transition-colors">
+                    <i class="fas fa-code mr-2"></i>技术博客
+                </a>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/" class="nav-link text-sm font-medium hover:text-[#0070f3] transition-colors">首页</a>
+                    <a href="/archive" class="nav-link text-sm font-medium hover:text-[#0070f3] transition-colors">归档</a>
+                    <a href="/about" class="nav-link text-sm font-medium hover:text-[#0070f3] transition-colors">关于</a>
+                    <a href="/admin" class="nav-link text-sm font-medium hover:text-[#0070f3] transition-colors">管理</a>
+                </div>
+                <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                    <i id="theme-icon" class="fas fa-moon" th:class="${darkMode ? 'fa-sun' : 'fa-moon'}"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="flex-1">
+                <div th:replace="~{${content}}"></div>
+            </div>
+            <aside class="hidden lg:block w-64 space-y-6">
+                <div class="card p-4 rounded-xl border animate-fade-in">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-folder-open mr-2 text-[#0070f3]"></i>分类
+                    </h3>
+                    <ul class="space-y-2">
+                        <li th:each="category : ${categories}">
+                            <a th:href="'/category/' + ${category.slug}" 
+                               class="flex items-center justify-between text-sm hover:text-[#0070f3] transition-colors">
+                                <span th:text="${category.name}">分类名称</span>
+                                <span class="text-xs text-gray-400" th:text="${articleService.getArticleCountByCategory(category.id)}">0</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card p-4 rounded-xl border animate-fade-in" style="animation-delay: 0.1s">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-tags mr-2 text-[#0070f3]"></i>标签
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <a th:each="tag : ${tags}" 
+                           th:href="'/tag/' + ${tag.slug}"
+                           class="px-3 py-1 text-xs rounded-full bg-[#0070f3]/10 text-[#0070f3] hover:bg-[#0070f3]/20 transition-colors">
+                            <span th:text="${tag.name}">标签</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card p-4 rounded-xl border animate-fade-in" style="animation-delay: 0.2s">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-star mr-2 text-[#0070f3]"></i>推荐文章
+                    </h3>
+                    <ul class="space-y-3">
+                        <li th:each="article : ${recommendArticles}">
+                            <a th:href="'/article/' + ${article.slug}" 
+                               class="block text-sm hover:text-[#0070f3] transition-colors truncate">
+                                <span th:text="${article.title}">文章标题</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="border-t mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 text-center text-sm text-gray-500">
+            <p>&copy; 2024 个人技术博客. All rights reserved.</p>
+            <p class="mt-2">Powered by Spring Boot & Thymeleaf</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const body = document.body;
+            
+            const darkMode = localStorage.getItem('darkMode') === 'true';
+            if (darkMode) {
+                body.classList.add('dark');
+                body.classList.remove('light');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                body.classList.add('light');
+                body.classList.remove('dark');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+            
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark');
+                body.classList.toggle('light');
+                
+                if (body.classList.contains('dark')) {
+                    localStorage.setItem('darkMode', 'true');
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                } else {
+                    localStorage.setItem('darkMode', 'false');
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                }
+            });
+
+            hljs.highlightAll();
+        });
+    </script>
+</body>
+</html>

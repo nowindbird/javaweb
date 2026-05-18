@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员登录</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="max-w-md mx-auto px-4 py-12">
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 mx-auto rounded-full bg-[#0070f3] flex items-center justify-center mb-4">
+                    <i class="fas fa-lock text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900">管理员登录</h1>
+                <p class="text-gray-500 mt-2">请输入您的账号信息</p>
+            </div>
+
+            <form action="/login" method="post">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">用户名</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" name="username" placeholder="请输入用户名" 
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50 focus:border-[#0070f3]" required>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">密码</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="password" name="password" placeholder="请输入密码" 
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50 focus:border-[#0070f3]" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-[#0070f3] text-white font-medium rounded-lg hover:bg-[#0051a8] transition-colors">
+                    登录
+                </button>
+
+                <p th:if="${param.error}" class="mt-4 text-center text-red-500 text-sm">
+                    用户名或密码错误
+                </p>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

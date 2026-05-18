@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${category.name} + ' - 分类'">分类</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dark { background-color: #1a1a2e; color: #e4e4e7; }
+        .light { background-color: #ffffff; color: #1f2937; }
+        .card { background-color: inherit; }
+    </style>
+</head>
+<body th:class="${darkMode ? 'dark' : 'light'}">
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-opacity-90" th:class="${darkMode ? 'bg-[#1a1a2e]' : 'bg-white'}">
+        <nav class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="text-xl font-bold text-[#0070f3]">
+                    <i class="fas fa-code mr-2"></i>技术博客
+                </a>
+                <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <i id="theme-icon" class="fas fa-moon"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-2xl font-bold mb-2" th:text="${category.name}">分类名称</h1>
+        <p class="text-gray-500 mb-8" th:text="${category.description}">分类描述</p>
+
+        <div class="space-y-4">
+            <article th:each="article : ${articles}" class="card p-6 rounded-xl border hover:shadow-lg transition-shadow">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xs text-gray-400" th:text="${article.createdAt}">2024-01-01</span>
+                        </div>
+                        <h2 class="text-xl font-semibold mb-2 hover:text-[#0070f3] transition-colors">
+                            <a th:href="'/article/' + ${article.slug}" th:text="${article.title}">文章标题</a>
+                        </h2>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2" th:text="${article.summary}">文章摘要</p>
+                        <div class="flex items-center gap-3 text-sm text-gray-500">
+                            <span><i class="fas fa-eye mr-1"></i><span th:text="${article.viewCount}">0</span></span>
+                            <span><i class="fas fa-comment mr-1"></i><span th:text="${article.commentCount ?: 0}">0</span></span>
+                            <span><i class="fas fa-clock mr-1"></i><span th:text="${article.readTime}">5</span> 分钟阅读</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <span th:each="tag : ${article.tags}" 
+                          class="px-2 py-0.5 text-xs rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+                        <i class="fas fa-tag mr-1"></i><span th:text="${tag.name}">标签</span>
+                    </span>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="border-t mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 text-center text-sm text-gray-500">
+            <p>&copy; 2024 个人技术博客</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const body = document.body;
+            
+            const darkMode = localStorage.getItem('darkMode') === 'true';
+            if (darkMode) {
+                body.classList.add('dark');
+                body.classList.remove('light');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark');
+                body.classList.toggle('light');
+                if (body.classList.contains('dark')) {
+                    localStorage.setItem('darkMode', 'true');
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                } else {
+                    localStorage.setItem('darkMode', 'false');
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

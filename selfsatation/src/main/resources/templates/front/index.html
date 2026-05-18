@@ -1,0 +1,61 @@
+<div th:fragment="content" class="space-y-6 animate-fade-in">
+    <div class="relative">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">欢迎来到我的技术博客</h1>
+        <p class="text-gray-600 dark:text-gray-400">分享技术心得，记录成长历程</p>
+    </div>
+
+    <div class="relative">
+        <form action="/" method="get" class="flex gap-2">
+            <input type="text" name="keyword" th:value="${keyword}" 
+                   placeholder="搜索文章..." 
+                   class="flex-1 px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50 dark:bg-gray-800 dark:border-gray-700">
+            <button type="submit" class="px-6 py-2 bg-[#0070f3] text-white rounded-lg hover:bg-[#0051a8] transition-colors">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="space-y-4">
+        <article th:each="article : ${articles}" class="card p-6 rounded-xl border hover:shadow-lg transition-shadow">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-0.5 text-xs rounded bg-[#0070f3]/10 text-[#0070f3]" 
+                              th:if="${article.category}" 
+                              th:text="${article.category.name}">分类</span>
+                        <span class="text-xs text-gray-400" th:text="${article.createdAt}">2024-01-01</span>
+                    </div>
+                    <h2 class="text-xl font-semibold mb-2 hover:text-[#0070f3] transition-colors">
+                        <a th:href="'/article/' + ${article.slug}" th:text="${article.title}">文章标题</a>
+                    </h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2" th:text="${article.summary}">文章摘要</p>
+                    <div class="flex items-center gap-3 text-sm text-gray-500">
+                        <span><i class="fas fa-eye mr-1"></i><span th:text="${article.viewCount}">0</span></span>
+                        <span><i class="fas fa-comment mr-1"></i><span th:text="${article.commentCount ?: 0}">0</span></span>
+                        <span><i class="fas fa-clock mr-1"></i><span th:text="${article.readTime}">5</span> 分钟阅读</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-4">
+                <span th:each="tag : ${article.tags}" 
+                      class="px-2 py-0.5 text-xs rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+                    <i class="fas fa-tag mr-1"></i><span th:text="${tag.name}">标签</span>
+                </span>
+            </div>
+        </article>
+    </div>
+
+    <div class="flex items-center justify-center gap-2 mt-8">
+        <button th:if="${page.hasPrevious()}" 
+                class="px-4 py-2 rounded-lg border hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+            <a th:href="'/page/' + ${page.current() - 1}">上一页</a>
+        </button>
+        <span class="px-4 py-2 text-sm text-gray-500">
+            第 <span th:text="${page.current()}"></span> / <span th:text="${page.pages()}"></span> 页
+        </span>
+        <button th:if="${page.hasNext()}" 
+                class="px-4 py-2 rounded-lg border hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+            <a th:href="'/page/' + ${page.current() + 1}">下一页</a>
+        </button>
+    </div>
+</div>

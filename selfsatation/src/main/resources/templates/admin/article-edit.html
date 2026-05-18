@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑文章</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="min-h-screen bg-gray-100">
+    <div class="flex">
+        <aside class="w-64 bg-white shadow-md min-h-screen">
+            <div class="p-4 border-b">
+                <h1 class="text-lg font-bold text-[#0070f3]">
+                    <i class="fas fa-cog mr-2"></i>博客管理
+                </h1>
+            </div>
+            <nav class="p-4 space-y-2">
+                <a href="/admin" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>仪表盘</span>
+                </a>
+                <a href="/admin/article" class="flex items-center gap-3 px-4 py-3 bg-[#0070f3] text-white rounded-lg">
+                    <i class="fas fa-file-alt"></i>
+                    <span>文章管理</span>
+                </a>
+                <a href="/admin/category" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-folder-open"></i>
+                    <span>分类管理</span>
+                </a>
+                <a href="/admin/tag" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-tags"></i>
+                    <span>标签管理</span>
+                </a>
+                <a href="/admin/comment" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-comments"></i>
+                    <span>评论管理</span>
+                </a>
+                <a href="/admin/config" class="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i class="fas fa-settings"></i>
+                    <span>系统配置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">编辑文章</h2>
+
+            <form id="article-form" class="bg-white rounded-xl shadow-sm p-6">
+                <input type="hidden" id="id" name="id" th:value="${article.id}">
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">标题</label>
+                    <input type="text" id="title" name="title" th:value="${article.title}" 
+                           placeholder="请输入文章标题" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Slug</label>
+                    <input type="text" id="slug" name="slug" th:value="${article.slug}" 
+                           placeholder="文章别名（URL友好）" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">分类</label>
+                    <select id="categoryId" name="categoryId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50">
+                        <option value="">请选择分类</option>
+                        <option th:each="category : ${categories}" th:value="${category.id}" 
+                                th:selected="${article.categoryId == category.id}" th:text="${category.name}"></option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">标签</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label th:each="tag : ${tags}" class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="tagIds" th:value="${tag.id}" 
+                                   th:checked="${article.tagIds != null && article.tagIds.includes(tag.id)}" 
+                                   class="w-4 h-4 text-[#0070f3] rounded">
+                            <span class="text-sm text-gray-700" th:text="${tag.name}"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">摘要</label>
+                    <textarea id="summary" name="summary" rows="2" placeholder="文章摘要" 
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50" th:text="${article.summary}"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">内容（Markdown）</label>
+                    <textarea id="content" name="content" rows="20" placeholder="请输入Markdown格式的文章内容" 
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50 font-mono text-sm" th:text="${article.content}"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">状态</label>
+                    <select id="status" name="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0070f3]/50">
+                        <option value="0" th:selected="${article.status == 0}">草稿</option>
+                        <option value="1" th:selected="${article.status == 1}">发布</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 py-2 bg-[#0070f3] text-white font-medium rounded-lg hover:bg-[#0051a8] transition-colors">
+                        更新
+                    </button>
+                    <a href="/admin/article" class="flex-1 py-2 bg-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-300 transition-colors text-center">
+                        取消
+                    </a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('article-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const tags = Array.from(document.querySelectorAll('input[name="tagIds"]:checked'))
+                .map(el => el.value);
+            
+            const data = {
+                id: parseInt(document.getElementById('id').value),
+                title: document.getElementById('title').value,
+                slug: document.getElementById('slug').value,
+                categoryId: document.getElementById('categoryId').value || null,
+                tagIds: tags.length > 0 ? tags.map(Number) : null,
+                summary: document.getElementById('summary').value,
+                content: document.getElementById('content').value,
+                status: parseInt(document.getElementById('status').value)
+            };
+
+            fetch('/api/admin/article/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(res => res.json()).then(result => {
+                alert(result.message);
+                if (result.code === 200) {
+                    window.location.href = '/admin/article';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
